@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한영 말하기 연습</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #F7F7FB;
+    font-family: 'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+    color: #222;
+  }
+  #app { max-width: 480px; margin: 0 auto; padding: 20px 16px 50px; min-height: 100vh; }
+  button { font-family: inherit; }
+  .toc-header { text-align: center; margin-bottom: 22px; }
+  .toc-badge {
+    display: inline-flex; align-items: center; gap: 6px; background: #fff;
+    padding: 8px 16px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    font-size: 13px; font-weight: 600; color: #666;
+  }
+  .toc-title { font-size: 24px; font-weight: 800; margin: 16px 0 4px; }
+  .toc-sub { font-size: 13px; color: #888; margin: 0; }
+  .unit-btn {
+    display: flex; align-items: center; gap: 14px; background: #fff; border: none;
+    border-radius: 16px; padding: 14px 16px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    text-align: left; width: 100%; margin-bottom: 10px;
+  }
+  .unit-btn:active { transform: scale(0.98); }
+  .unit-num {
+    width: 44px; height: 44px; border-radius: 12px; color: #fff; display: flex;
+    align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex-shrink: 0;
+  }
+  .unit-info { flex: 1; min-width: 0; }
+  .unit-name { font-weight: 700; font-size: 15px; }
+  .unit-name-en { font-size: 12px; color: #999; margin-bottom: 6px; }
+  .bar-bg { height: 5px; background: #eee; border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+  .unit-status { display: flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0; font-size: 11px; color: #aaa; font-weight: 600; }
+
+  .top-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .back-btn {
+    background: #fff; border: none; border-radius: 10px; width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08); font-size: 18px; color: #444;
+  }
+  .top-mid { flex: 1; }
+  .top-unit-label { font-size: 12px; color: #999; font-weight: 600; }
+  .top-unit-title { font-size: 16px; font-weight: 800; }
+  .top-count { color: #fff; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+  .progress-outer { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 18px; }
+  .progress-inner { height: 100%; border-radius: 3px; transition: width 0.3s; }
+
+  .card {
+    background: #fff; border-radius: 20px; padding: 26px 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    margin-bottom: 14px; position: relative;
+  }
+  .label-small { font-size: 12px; color: #aaa; font-weight: 700; margin-bottom: 8px; letter-spacing: 1px; }
+  .ko-sentence { font-size: 19px; font-weight: 700; color: #222; margin-bottom: 18px; line-height: 1.5; }
+  .blanks { font-size: 19px; font-weight: 700; letter-spacing: 1px; line-height: 1.6; color: #999; min-height: 28px; }
+
+  .input-row { display: flex; gap: 8px; margin-bottom: 6px; }
+  .answer-input {
+    flex: 1; padding: 13px 14px; border-radius: 12px; border: 2px solid #e4e4ec; font-size: 15px;
+    outline: none; font-family: inherit;
+  }
+  .answer-input:focus { border-color: #6A8EAE; }
+  .check-btn {
+    border: none; border-radius: 12px; padding: 0 18px; font-weight: 700; font-size: 14px;
+    color: #fff; cursor: pointer;
+  }
+  .hint-btn {
+    width: 100%; margin-top: 8px; border: 1.5px dashed #ccc; background: #fafafe; border-radius: 12px;
+    padding: 10px 0; font-size: 13px; font-weight: 700; color: #888; cursor: pointer;
+  }
+  .hint-panel {
+    margin-top: 10px; background: #FFFBEA; border: 1.5px solid #FFE08A; border-radius: 14px;
+    padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .hint-chip { background: #fff; border-radius: 10px; padding: 6px 10px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .hint-en { font-size: 13px; font-weight: 700; color: #333; }
+  .hint-ko { font-size: 11px; color: #999; margin-top: 2px; }
+
+  .result-box { border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
+  .result-correct { background: #06A77D12; border: 1.5px solid #06A77D; }
+  .result-wrong { background: #FF6B6B10; border: 1.5px solid #FF6B6B; }
+  .result-title { font-weight: 800; font-size: 14px; margin-bottom: 8px; }
+  .diff-line { font-size: 16px; line-height: 1.8; margin-bottom: 8px; }
+  .diff-wrong { color: #FF6B6B; text-decoration: line-through; margin-right: 4px; }
+  .diff-correct { color: #06A77D; font-weight: 700; margin-right: 6px; }
+  .diff-ok { color: #333; margin-right: 6px; }
+  .answer-final { font-size: 15px; color: #444; }
+  .answer-final b { color: #222; }
+
+  .play-section { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 18px 0; }
+  .play-circle {
+    width: 78px; height: 78px; border-radius: 50%; border: none; color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 30px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  }
+  .play-circle:disabled { background: #ddd !important; box-shadow: none; cursor: not-allowed; }
+  .dots { display: flex; gap: 7px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #e2e2e8; transition: background 0.2s; }
+  .play-status { font-size: 13px; color: #999; font-weight: 600; text-align: center; }
+
+  .nav-row { display: flex; gap: 10px; }
+  .nav-btn {
+    flex: 1; padding: 14px 0; border-radius: 14px; border: none; font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  .nav-btn:disabled { background: #eee !important; color: #bbb !important; box-shadow: none !important; cursor: default; }
+
+  .done-banner {
+    margin-top: 16px; background: #06A77D15; border: 1.5px solid #06A77D; border-radius: 14px;
+    padding: 14px 16px; text-align: center;
+  }
+  .done-title { font-weight: 800; color: #06A77D; font-size: 14px; margin-bottom: 4px; }
+  .done-sub { font-size: 12px; color: #0a8f6a; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ===================== DATA =====================
+var UNITS = [
+  { id: 1, title: "일상생활과 가족", titleEn: "Daily Life & Family", color: "#FF6B6B", sentences: [
+    ["나는 보통 7시에 일어난다.", "I usually wake up at seven."],
+    ["우리 가족은 모두 다섯 명이다.", "There are five people in my family."],
+    ["나는 매일 아침 이를 닦는다.", "I brush my teeth every morning."],
+    ["아버지는 회사에 출근하신다.", "My father goes to work at the office."],
+    ["어머니는 아침을 준비하신다.", "My mother prepares breakfast."],
+    ["나는 동생과 함께 학교에 간다.", "I go to school with my younger sibling."],
+    ["우리는 저녁에 다 같이 식사한다.", "We have dinner together in the evening."],
+    ["나는 주말마다 집안일을 돕는다.", "I help with the housework every weekend."],
+    ["할머니는 우리와 함께 살고 계신다.", "My grandmother lives with us."],
+    ["나는 잠자기 전에 책을 읽는다.", "I read a book before going to bed."],
+    ["우리 가족은 매년 여행을 간다.", "Our family goes on a trip every year."],
+    ["나는 강아지를 키우고 있다.", "I have a dog as a pet."],
+    ["부모님은 항상 나를 응원해 주신다.", "My parents always support me."],
+    ["나는 형과 방을 같이 쓴다.", "I share a room with my older brother."],
+    ["우리는 일요일마다 교회에 간다.", "We go to church every Sunday."],
+    ["나는 집에서 숙제를 한다.", "I do my homework at home."],
+    ["아버지는 요리를 잘하신다.", "My father is good at cooking."],
+    ["나는 보통 자전거로 통학한다.", "I usually go to school by bike."],
+    ["우리 집은 학교에서 가깝다.", "My house is close to the school."],
+    ["나는 매일 일기를 쓴다.", "I write a diary every day."],
+    ["부모님은 맞벌이를 하신다.", "Both of my parents work."],
+    ["나는 동생을 돌보는 것을 좋아한다.", "I like taking care of my younger sibling."],
+    ["우리 가족은 주말에 영화를 본다.", "Our family watches movies on weekends."],
+    ["나는 방을 항상 깨끗하게 정리한다.", "I always keep my room clean."],
+    ["할아버지는 정원을 가꾸신다.", "My grandfather takes care of the garden."],
+    ["나는 가족과 함께 시간을 보내는 것이 좋다.", "I enjoy spending time with my family."],
+    ["우리는 가끔 외식을 한다.", "We sometimes eat out."],
+    ["어머니는 매일 도시락을 싸 주신다.", "My mother packs my lunch every day."],
+    ["나는 집에 오면 바로 손을 씻는다.", "I wash my hands as soon as I get home."],
+    ["우리 가족은 서로를 깊이 신뢰한다.", "My family trusts each other deeply."]
+  ]},
+  { id: 2, title: "학교생활", titleEn: "School Life", color: "#4ECDC4", sentences: [
+    ["나는 매일 학교에 간다.", "I go to school every day."],
+    ["우리 학교는 오전 9시에 시작한다.", "Our school starts at nine in the morning."],
+    ["나는 수학 시간이 가장 어렵다.", "Math class is the most difficult for me."],
+    ["선생님께서 새로운 단원을 설명하셨다.", "The teacher explained a new unit."],
+    ["나는 쉬는 시간에 친구들과 이야기한다.", "I talk with my friends during break time."],
+    ["우리는 체육 시간에 농구를 했다.", "We played basketball in P.E. class."],
+    ["나는 도서관에서 책을 빌렸다.", "I borrowed a book from the library."],
+    ["오늘 시험이 있어서 긴장된다.", "I am nervous because there is a test today."],
+    ["나는 발표를 위해 자료를 준비했다.", "I prepared materials for my presentation."],
+    ["우리 반은 단체 활동을 자주 한다.", "Our class often does group activities."],
+    ["나는 과학 실험이 재미있다고 생각한다.", "I think science experiments are interesting."],
+    ["선생님께서 숙제를 내 주셨다.", "The teacher gave us homework."],
+    ["나는 점심시간에 친구들과 식사한다.", "I have lunch with my friends at lunchtime."],
+    ["우리 학교에는 다양한 동아리가 있다.", "Our school has various clubs."],
+    ["나는 영어 동아리에 가입했다.", "I joined the English club."],
+    ["오늘 학교 축제가 열렸다.", "Our school festival was held today."],
+    ["나는 매일 교과서를 챙겨 간다.", "I bring my textbooks to school every day."],
+    ["우리는 시험 기간에 도서관에서 공부한다.", "We study in the library during exam period."],
+    ["나는 학급 회장으로 선출되었다.", "I was elected as the class president."],
+    ["선생님께서 우리에게 질문을 하셨다.", "The teacher asked us a question."],
+    ["나는 친구와 함께 과제를 했다.", "I did the assignment with my friend."],
+    ["우리 학교는 운동장이 넓다.", "Our school has a large playground."],
+    ["나는 학교 신문에 글을 썼다.", "I wrote an article for the school newspaper."],
+    ["오늘은 학부모 공개 수업이 있었다.", "There was an open class for parents today."],
+    ["나는 교실 청소를 맡았다.", "I was in charge of cleaning the classroom."],
+    ["우리는 현장 학습으로 박물관에 갔다.", "We went to a museum for a field trip."],
+    ["나는 성적이 오르기를 바란다.", "I hope my grades will improve."],
+    ["선생님께서 우리를 격려해 주셨다.", "The teacher encouraged us."],
+    ["나는 졸업을 앞두고 있다.", "I am about to graduate."],
+    ["우리 학교 생활은 바쁘지만 즐겁다.", "School life is busy but enjoyable."]
+  ]},
+  { id: 3, title: "취미와 여가", titleEn: "Hobbies & Leisure", color: "#FFD166", sentences: [
+    ["내 취미는 그림 그리기이다.", "My hobby is drawing pictures."],
+    ["나는 주말마다 영화를 본다.", "I watch movies every weekend."],
+    ["나는 음악 듣는 것을 좋아한다.", "I like listening to music."],
+    ["우리 가족은 캠핑을 자주 간다.", "Our family often goes camping."],
+    ["나는 매일 30분씩 책을 읽는다.", "I read for thirty minutes every day."],
+    ["나는 친구들과 보드게임을 즐긴다.", "I enjoy playing board games with my friends."],
+    ["나는 사진 찍는 것에 관심이 많다.", "I am very interested in taking photos."],
+    ["우리는 주말에 등산을 한다.", "We go hiking on weekends."],
+    ["나는 시간이 날 때 요리를 한다.", "I cook when I have free time."],
+    ["나는 새로운 취미로 기타를 배우고 있다.", "I am learning guitar as a new hobby."],
+    ["나는 만화책을 모으는 것을 좋아한다.", "I like collecting comic books."],
+    ["우리는 가족 여행으로 바다에 갔다.", "We went to the beach for a family trip."],
+    ["나는 퍼즐 맞추기를 좋아한다.", "I enjoy putting puzzles together."],
+    ["나는 친구와 보드 게임을 했다.", "I played a board game with my friend."],
+    ["나는 매일 강아지와 산책한다.", "I take a walk with my dog every day."],
+    ["나는 주말에 그림을 그리며 시간을 보낸다.", "I spend time drawing on weekends."],
+    ["나는 게임을 적당히 즐긴다.", "I enjoy playing games in moderation."],
+    ["나는 우표 수집을 취미로 한다.", "I collect stamps as a hobby."],
+    ["우리는 휴가 때 낚시를 갔다.", "We went fishing during the vacation."],
+    ["나는 새로운 장소를 탐험하는 것을 좋아한다.", "I like exploring new places."],
+    ["나는 여가 시간에 글을 쓴다.", "I write in my free time."],
+    ["우리는 주말마다 자전거를 탄다.", "We ride bikes every weekend."],
+    ["나는 텃밭 가꾸기에 관심이 생겼다.", "I have become interested in gardening."],
+    ["나는 음악을 만드는 것을 좋아한다.", "I enjoy making music."],
+    ["우리 가족은 보드게임의 밤을 즐긴다.", "Our family enjoys board game nights."],
+    ["나는 가끔 그림 전시회를 보러 간다.", "I sometimes go to art exhibitions."],
+    ["나는 새로운 요리법을 시도해 보고 싶다.", "I want to try new recipes."],
+    ["나는 영화관에서 영화 보는 것을 좋아한다.", "I like watching movies at the theater."],
+    ["우리는 휴일에 공원에서 시간을 보낸다.", "We spend time in the park on holidays."],
+    ["나는 다양한 취미를 가지고 있다.", "I have a variety of hobbies."]
+  ]},
+  { id: 4, title: "건강과 운동", titleEn: "Health & Exercise", color: "#6A8EAE", sentences: [
+    ["나는 매일 아침 운동을 한다.", "I exercise every morning."],
+    ["건강을 위해 규칙적으로 자야 한다.", "We should sleep regularly for our health."],
+    ["나는 일주일에 세 번 수영을 한다.", "I swim three times a week."],
+    ["균형 잡힌 식사는 건강에 중요하다.", "A balanced diet is important for health."],
+    ["나는 매일 8시간씩 잔다.", "I sleep eight hours every day."],
+    ["우리는 체육 시간에 줄넘기를 했다.", "We jumped rope in P.E. class."],
+    ["나는 건강을 유지하기 위해 야채를 많이 먹는다.", "I eat a lot of vegetables to stay healthy."],
+    ["스트레스를 줄이는 것이 건강에 좋다.", "Reducing stress is good for health."],
+    ["나는 매일 물을 충분히 마신다.", "I drink enough water every day."],
+    ["꾸준한 운동은 면역력을 높여 준다.", "Regular exercise boosts the immune system."],
+    ["나는 아침마다 스트레칭을 한다.", "I stretch every morning."],
+    ["우리는 건강 검진을 매년 받는다.", "We get a health checkup every year."],
+    ["나는 패스트푸드를 줄이려고 노력한다.", "I try to eat less fast food."],
+    ["걷기는 가장 간단한 운동 중 하나다.", "Walking is one of the simplest exercises."],
+    ["나는 헬스장에서 근력 운동을 한다.", "I do strength training at the gym."],
+    ["충분한 휴식은 회복에 도움을 준다.", "Enough rest helps with recovery."],
+    ["나는 매일 만 보 걷기를 목표로 한다.", "I aim to walk ten thousand steps every day."],
+    ["과도한 스트레스는 건강을 해칠 수 있다.", "Excessive stress can harm your health."],
+    ["나는 아침 식사를 절대 거르지 않는다.", "I never skip breakfast."],
+    ["운동 후에는 충분한 수분을 섭취해야 한다.", "You should drink enough water after exercise."],
+    ["나는 요가로 마음을 안정시킨다.", "I calm my mind with yoga."],
+    ["규칙적인 생활 습관이 건강을 지켜 준다.", "Regular habits help keep us healthy."],
+    ["나는 친구와 함께 조깅을 한다.", "I jog with my friend."],
+    ["적절한 운동은 스트레스 해소에 좋다.", "Proper exercise is good for relieving stress."],
+    ["나는 매일 비타민을 챙겨 먹는다.", "I take vitamins every day."],
+    ["나쁜 자세는 척추 건강에 영향을 준다.", "Bad posture affects spinal health."],
+    ["나는 단 음식을 줄이려고 노력 중이다.", "I am trying to cut down on sweets."],
+    ["꾸준한 운동은 체력을 길러 준다.", "Regular exercise builds stamina."],
+    ["나는 매일 가벼운 운동을 빠뜨리지 않는다.", "I never skip light exercise every day."],
+    ["건강한 습관은 평생의 자산이 된다.", "Healthy habits become a lifelong asset."]
+  ]},
+  { id: 5, title: "음식과 요리", titleEn: "Food & Cooking", color: "#9B5DE5", sentences: [
+    ["나는 김치찌개를 가장 좋아한다.", "Kimchi stew is my favorite food."],
+    ["우리는 주말에 함께 요리를 한다.", "We cook together on weekends."],
+    ["나는 새로운 요리법에 도전했다.", "I tried a new recipe."],
+    ["이 음식은 맵지만 맛있다.", "This food is spicy but delicious."],
+    ["나는 매일 아침 토스트를 먹는다.", "I eat toast every morning."],
+    ["우리 가족은 외식을 가끔 즐긴다.", "Our family sometimes enjoys eating out."],
+    ["나는 케이크를 직접 만들어 보았다.", "I made a cake by myself."],
+    ["이 식당은 신선한 재료를 사용한다.", "This restaurant uses fresh ingredients."],
+    ["나는 채소를 골고루 먹으려고 한다.", "I try to eat a variety of vegetables."],
+    ["우리는 명절에 전통 음식을 만든다.", "We make traditional food during holidays."],
+    ["나는 피자를 만드는 법을 배웠다.", "I learned how to make pizza."],
+    ["이 수프는 향이 정말 좋다.", "This soup smells really good."],
+    ["나는 디저트를 별로 좋아하지 않는다.", "I do not really like desserts."],
+    ["우리는 친구들을 초대해서 저녁을 만들었다.", "We invited friends and cooked dinner."],
+    ["나는 매운 음식을 잘 먹는다.", "I can eat spicy food well."],
+    ["이 빵은 갓 구워져서 따뜻하다.", "This bread is warm because it is freshly baked."],
+    ["나는 요리할 때 레시피를 따라 한다.", "I follow recipes when I cook."],
+    ["우리는 채식 요리를 시도해 보았다.", "We tried cooking vegetarian dishes."],
+    ["이 음식점은 줄을 서야 할 만큼 유명하다.", "This restaurant is so famous that you have to wait in line."],
+    ["나는 음식을 남기지 않으려고 노력한다.", "I try not to leave any food."],
+    ["우리는 함께 김장을 했다.", "We made kimchi together."],
+    ["이 음료는 너무 달아서 부담스럽다.", "This drink is too sweet for me."],
+    ["나는 건강한 식습관을 가지려고 노력한다.", "I try to have healthy eating habits."],
+    ["우리 어머니의 된장찌개는 일품이다.", "My mother's soybean paste stew is excellent."],
+    ["나는 길거리 음식을 즐겨 먹는다.", "I enjoy eating street food."],
+    ["이 요리는 시간이 오래 걸린다.", "This dish takes a long time to make."],
+    ["나는 음식을 만들 때 정성을 다한다.", "I put my heart into cooking."],
+    ["우리는 손님을 위해 특별한 식사를 준비했다.", "We prepared a special meal for the guest."],
+    ["나는 새로운 식당을 시도해 보는 것을 좋아한다.", "I like trying new restaurants."],
+    ["음식은 우리 문화를 보여 주는 중요한 부분이다.", "Food is an important part that shows our culture."]
+  ]},
+  { id: 6, title: "여행과 문화", titleEn: "Travel & Culture", color: "#2EC4B6", sentences: [
+    ["나는 여름 방학에 제주도에 갔다.", "I went to Jeju Island during summer vacation."],
+    ["우리는 다른 나라의 문화를 배웠다.", "We learned about other countries' cultures."],
+    ["나는 해외여행을 가 본 적이 있다.", "I have been on a trip abroad."],
+    ["이 나라는 전통 음식이 유명하다.", "This country is famous for its traditional food."],
+    ["우리는 박물관에서 역사를 배웠다.", "We learned history at the museum."],
+    ["나는 새로운 문화를 경험하는 것을 좋아한다.", "I like experiencing new cultures."],
+    ["이 도시는 아름다운 건축물로 유명하다.", "This city is famous for its beautiful architecture."],
+    ["우리는 여행 중에 현지 음식을 먹었다.", "We ate local food during the trip."],
+    ["나는 다음 방학에 유럽을 여행하고 싶다.", "I want to travel to Europe next vacation."],
+    ["이 지역은 독특한 풍습을 가지고 있다.", "This region has unique customs."],
+    ["우리는 여행 가방을 미리 챙겼다.", "We packed our suitcases in advance."],
+    ["나는 다른 언어를 배우는 것이 흥미롭다.", "I find it interesting to learn other languages."],
+    ["이 마을은 전통과 현대가 공존한다.", "This town has both tradition and modernity."],
+    ["우리는 여행 계획을 세우는 것을 즐긴다.", "We enjoy planning our trips."],
+    ["나는 새로운 도시를 탐험하는 것을 좋아한다.", "I like exploring new cities."],
+    ["이 나라의 사람들은 매우 친절하다.", "People in this country are very kind."],
+    ["우리는 다른 문화를 존중해야 한다.", "We should respect other cultures."],
+    ["나는 여행지에서 기념품을 산다.", "I buy souvenirs at travel destinations."],
+    ["이곳의 풍경은 정말 아름답다.", "The scenery here is really beautiful."],
+    ["우리는 현지 가이드의 설명을 들었다.", "We listened to the local guide's explanation."],
+    ["나는 여행을 통해 많은 것을 배운다.", "I learn a lot through traveling."],
+    ["이 나라는 다양한 민족이 함께 산다.", "Various ethnic groups live together in this country."],
+    ["우리는 비행기를 타고 멀리 떠났다.", "We flew far away by plane."],
+    ["나는 다른 나라의 명절을 흥미롭게 본다.", "I find other countries' holidays interesting."],
+    ["이 지역의 전통 의상은 화려하다.", "The traditional clothing of this region is colorful."],
+    ["우리는 여행 일정을 융통성 있게 짰다.", "We made our travel schedule flexible."],
+    ["나는 세계 지도를 보며 여행을 꿈꾼다.", "I dream of traveling while looking at the world map."],
+    ["이 문화는 가족을 매우 중요하게 여긴다.", "This culture values family very much."],
+    ["우리는 여행 중 예상치 못한 일을 겪었다.", "We had unexpected events during the trip."],
+    ["여행은 새로운 시각을 갖게 해 준다.", "Traveling gives us a new perspective."]
+  ]},
+  { id: 7, title: "환경과 자연", titleEn: "Environment & Nature", color: "#06A77D", sentences: [
+    ["우리는 환경을 보호해야 한다.", "We should protect the environment."],
+    ["나는 분리수거를 철저히 한다.", "I sort my recyclables thoroughly."],
+    ["지구 온난화는 심각한 문제이다.", "Global warming is a serious problem."],
+    ["우리는 일회용품 사용을 줄여야 한다.", "We should reduce the use of disposable items."],
+    ["나는 가까운 거리는 걸어 다닌다.", "I walk for short distances."],
+    ["숲은 우리에게 깨끗한 공기를 제공한다.", "Forests provide us with clean air."],
+    ["우리는 멸종 위기 동물을 보호해야 한다.", "We should protect endangered animals."],
+    ["나는 텀블러를 항상 가지고 다닌다.", "I always carry a tumbler with me."],
+    ["환경 오염은 우리 모두의 책임이다.", "Environmental pollution is a responsibility for everyone."],
+    ["우리는 에너지를 절약해야 한다.", "We should save energy."],
+    ["나는 플라스틱 사용을 줄이려고 노력한다.", "I try to reduce plastic use."],
+    ["바다 오염은 해양 생물에게 위협이 된다.", "Ocean pollution threatens marine life."],
+    ["우리는 나무를 심는 행사에 참여했다.", "We participated in a tree-planting event."],
+    ["나는 음식물 쓰레기를 줄이려고 한다.", "I try to reduce food waste."],
+    ["기후 변화는 전 세계에 영향을 미친다.", "Climate change affects the whole world."],
+    ["우리는 자연을 보존해야 할 의무가 있다.", "We have a duty to preserve nature."],
+    ["나는 재활용 가능한 제품을 선택한다.", "I choose recyclable products."],
+    ["대기 오염은 건강에 해롭다.", "Air pollution is harmful to health."],
+    ["우리는 친환경 제품을 사용하려고 한다.", "We try to use eco-friendly products."],
+    ["나는 야생 동물 보호에 관심이 많다.", "I am very interested in protecting wildlife."],
+    ["우리는 전기를 아껴 써야 한다.", "We should save electricity."],
+    ["산림 파괴는 생태계를 위협한다.", "Deforestation threatens the ecosystem."],
+    ["나는 환경 보호 캠페인에 참여했다.", "I participated in an environmental campaign."],
+    ["우리는 자원을 아껴 써야 한다.", "We should use resources sparingly."],
+    ["미세 플라스틱은 환경에 큰 위협이다.", "Microplastics are a great threat to the environment."],
+    ["나는 자연 속에서 시간을 보내는 것을 좋아한다.", "I like spending time in nature."],
+    ["우리는 재생 에너지를 늘려야 한다.", "We should increase renewable energy."],
+    ["환경 교육은 어릴 때부터 중요하다.", "Environmental education is important from a young age."],
+    ["나는 등산할 때 쓰레기를 가지고 내려온다.", "I bring my trash back down when hiking."],
+    ["자연을 보호하는 것은 미래를 위한 투자이다.", "Protecting nature is an investment for the future."]
+  ]},
+  { id: 8, title: "과학과 기술", titleEn: "Science & Technology", color: "#3A86FF", sentences: [
+    ["과학 기술은 우리 삶을 편리하게 만든다.", "Science and technology make our lives convenient."],
+    ["나는 새로운 스마트폰을 사용해 보고 싶다.", "I want to try a new smartphone."],
+    ["인공지능은 다양한 분야에서 사용된다.", "Artificial intelligence is used in various fields."],
+    ["우리는 과학 실험을 통해 원리를 배운다.", "We learn principles through science experiments."],
+    ["나는 로봇 공학에 관심이 많다.", "I am very interested in robotics."],
+    ["인터넷은 정보를 쉽게 찾을 수 있게 해 준다.", "The internet makes it easy to find information."],
+    ["우리는 우주 탐사에 대해 배웠다.", "We learned about space exploration."],
+    ["나는 새로운 앱을 만드는 것에 흥미가 있다.", "I am interested in making new apps."],
+    ["기술 발전은 의료 분야에도 영향을 준다.", "Technological development also affects the medical field."],
+    ["우리는 컴퓨터로 정보를 검색한다.", "We search for information using computers."],
+    ["나는 코딩을 배우기 시작했다.", "I started learning coding."],
+    ["가상 현실은 새로운 경험을 제공한다.", "Virtual reality provides new experiences."],
+    ["우리는 과학 박람회에 참가했다.", "We participated in a science fair."],
+    ["나는 미래에 과학자가 되고 싶다.", "I want to become a scientist in the future."],
+    ["자율 주행 자동차는 점점 발전하고 있다.", "Self-driving cars are continuously developing."],
+    ["우리는 기술을 올바르게 사용해야 한다.", "We should use technology properly."],
+    ["나는 신기술에 대한 뉴스를 자주 본다.", "I often watch news about new technologies."],
+    ["드론은 다양한 용도로 활용된다.", "Drones are used for various purposes."],
+    ["우리는 데이터를 분석하는 방법을 배웠다.", "We learned how to analyze data."],
+    ["나는 최신 기술 제품에 관심이 많다.", "I am very interested in the latest tech products."],
+    ["과학자들은 새로운 백신을 개발했다.", "Scientists developed a new vaccine."],
+    ["우리는 환경 친화적인 기술을 연구한다.", "We research eco-friendly technology."],
+    ["나는 3D 프린터의 원리가 신기하다.", "I find the principle of 3D printers fascinating."],
+    ["디지털 기술은 교육 방식을 바꾸고 있다.", "Digital technology is changing the way we learn."],
+    ["우리는 새로운 발명품을 만들어 보았다.", "We made a new invention."],
+    ["나는 사물인터넷에 대해 공부하고 있다.", "I am studying the Internet of Things."],
+    ["빅데이터는 다양한 산업에서 활용된다.", "Big data is used in various industries."],
+    ["우리는 기술의 발전 속도에 놀랐다.", "We were surprised by the speed of technological development."],
+    ["나는 미래 기술이 세상을 어떻게 바꿀지 궁금하다.", "I wonder how future technology will change the world."],
+    ["기술은 인간의 삶을 풍요롭게 만들어 준다.", "Technology enriches human life."]
+  ]},
+  { id: 9, title: "사회와 진로", titleEn: "Society & Career", color: "#F77F00", sentences: [
+    ["나는 미래에 어떤 직업을 가질지 고민한다.", "I am thinking about what job I will have in the future."],
+    ["우리 사회는 빠르게 변화하고 있다.", "Our society is changing rapidly."],
+    ["나는 진로 상담을 받아 보았다.", "I had a career counseling session."],
+    ["많은 사람들이 자신의 꿈을 위해 노력한다.", "Many people work hard for their dreams."],
+    ["우리는 다양한 직업을 체험해 보았다.", "We experienced various jobs."],
+    ["나는 사회에 도움이 되는 사람이 되고 싶다.", "I want to be a person who helps society."],
+    ["청소년들은 자신의 적성을 탐색해야 한다.", "Teenagers should explore their aptitudes."],
+    ["우리는 봉사 활동에 참여했다.", "We participated in volunteer activities."],
+    ["나는 미래의 직업 시장이 어떻게 변할지 궁금하다.", "I wonder how the future job market will change."],
+    ["사회적 약자를 돕는 것은 중요하다.", "Helping the underprivileged is important."],
+    ["나는 진로를 결정하기 전에 다양한 경험을 하고 싶다.", "I want to have various experiences before deciding my career."],
+    ["우리는 직업 체험관을 방문했다.", "We visited a job experience center."],
+    ["나는 내가 좋아하는 일을 찾고 싶다.", "I want to find a job I love."],
+    ["많은 청년들이 진로 문제로 고민한다.", "Many young people worry about career issues."],
+    ["우리는 평등한 사회를 만들기 위해 노력해야 한다.", "We should work to create an equal society."],
+    ["나는 다양한 분야의 책을 읽으며 진로를 탐색한다.", "I explore my career by reading books in various fields."],
+    ["사회 문제에 관심을 갖는 것이 중요하다.", "It is important to be interested in social issues."],
+    ["우리는 모의 면접을 연습했다.", "We practiced a mock interview."],
+    ["나는 진로 박람회에서 많은 정보를 얻었다.", "I got a lot of information at the career fair."],
+    ["미래의 직업은 더욱 다양해질 것이다.", "Future jobs will become more diverse."],
+    ["나는 전문 분야를 정하기 위해 노력하고 있다.", "I am working to choose my field of expertise."],
+    ["우리 사회는 다양성을 존중해야 한다.", "Our society should respect diversity."],
+    ["나는 진로에 대해 부모님과 상담했다.", "I talked with my parents about my career."],
+    ["많은 회사들이 인재를 찾고 있다.", "Many companies are looking for talented people."],
+    ["우리는 직업 윤리에 대해 배웠다.", "We learned about work ethics."],
+    ["나는 자원봉사를 통해 사회에 기여하고 싶다.", "I want to contribute to society through volunteering."],
+    ["사회는 서로 돕고 사는 공동체이다.", "Society is a community where people help each other."],
+    ["나는 진로를 위해 다양한 자격증을 준비한다.", "I am preparing various certificates for my career."],
+    ["우리는 진로 선택의 중요성을 깨달았다.", "We realized the importance of choosing a career."],
+    ["나의 꿈을 이루기 위해 꾸준히 노력할 것이다.", "I will keep working hard to achieve my dream."]
+  ]},
+  { id: 10, title: "감정과 인간관계", titleEn: "Emotions & Relationships", color: "#EF476F", sentences: [
+    ["나는 오늘 정말 행복하다.", "I feel really happy today."],
+    ["친구와의 우정은 매우 소중하다.", "Friendship with friends is very precious."],
+    ["나는 가끔 외로움을 느낀다.", "I sometimes feel lonely."],
+    ["우리는 서로를 이해하려고 노력해야 한다.", "We should try to understand each other."],
+    ["나는 친구와 다툰 후 화해했다.", "I made up with my friend after a fight."],
+    ["감사하는 마음은 관계를 더 좋게 만든다.", "Gratitude makes relationships better."],
+    ["나는 슬플 때 친구에게 털어놓는다.", "I open up to my friends when I am sad."],
+    ["우리는 서로의 의견을 존중해야 한다.", "We should respect each other's opinions."],
+    ["나는 화가 날 때 잠시 생각을 정리한다.", "I take a moment to organize my thoughts when I am angry."],
+    ["친구의 위로는 큰 힘이 된다.", "A friend's comfort is a great strength."],
+    ["나는 새로운 사람들과 친해지는 것이 쉽지 않다.", "It is not easy for me to get close to new people."],
+    ["우리는 갈등을 대화로 해결해야 한다.", "We should resolve conflicts through conversation."],
+    ["나는 친구의 성공을 진심으로 축하했다.", "I sincerely congratulated my friend on their success."],
+    ["사랑과 배려는 가족 관계의 기본이다.", "Love and care are the basics of family relationships."],
+    ["나는 실수했을 때 솔직하게 사과한다.", "I apologize honestly when I make a mistake."],
+    ["우리는 서로 다른 생각을 인정해야 한다.", "We should acknowledge each other's different thoughts."],
+    ["나는 친구의 고민을 들어 주었다.", "I listened to my friend's concerns."],
+    ["신뢰는 관계의 가장 중요한 요소이다.", "Trust is the most important element of a relationship."],
+    ["나는 기쁜 일이 있으면 친구와 나눈다.", "I share happy moments with my friends."],
+    ["우리는 서로에게 긍정적인 영향을 준다.", "We have a positive influence on each other."],
+    ["나는 부모님께 감사한 마음을 자주 표현한다.", "I often express gratitude to my parents."],
+    ["친구 사이의 작은 오해는 풀어야 한다.", "Small misunderstandings between friends should be resolved."],
+    ["나는 다른 사람의 감정을 배려하려고 노력한다.", "I try to be considerate of others' feelings."],
+    ["우리는 힘든 시기에 서로를 의지한다.", "We rely on each other during hard times."],
+    ["나는 친구에게 진심 어린 조언을 해 주었다.", "I gave my friend sincere advice."],
+    ["배려심 있는 행동은 관계를 단단하게 만든다.", "Considerate actions strengthen relationships."],
+    ["나는 화가 났을 때 침착하게 말하려고 한다.", "I try to speak calmly when I am angry."],
+    ["우리는 서로의 차이를 존중하며 지낸다.", "We live respecting each other's differences."],
+    ["나는 사람들과의 관계에서 신뢰를 중요하게 생각한다.", "I value trust in relationships with people."],
+    ["좋은 인간관계는 행복한 삶의 기초가 된다.", "Good relationships are the foundation of a happy life."]
+  ]}
+];
+
+// ===================== HINT DICTIONARY =====================
+var PHRASE_PAIRS = [
+  ["wake up","일어나다"], ["go to","~에 가다"], ["goes to","~에 가다"], ["going to","~에 가는"],
+  ["take care","돌보다"], ["takes care","돌보다"], ["taking care","돌보는 것"],
+  ["each other","서로"], ["interested in","~에 관심 있는"], ["good at","~을 잘하는"],
+  ["such as","~와 같은"], ["as well","또한"], ["in the future","미래에"],
+  ["as a","~로서"], ["as much as","~만큼"], ["in moderation","적당히"],
+  ["by myself","나 혼자서"], ["no matter","상관없이"], ["as soon as","~하자마자"],
+  ["spend time","시간을 보내다"], ["spends time","시간을 보내다"], ["spending time","시간을 보내는 것"],
+  ["as a pet","애완동물로"], ["eat out","외식하다"], ["eating out","외식하는 것"],
+  ["made up","화해했다"], ["open up","마음을 열다"], ["get close","친해지다"],
+  ["getting close","친해지는 것"], ["work hard","열심히 노력하다"]
+];
+var VOCAB_PAIRS = [
+  ["i","나는"], ["we","우리는"], ["you","너는/너희는"], ["he","그는"], ["she","그녀는"], ["it","그것은/그것이"],
+  ["my","나의"], ["our","우리의"], ["your","너의"], ["his","그의"], ["her","그녀의"], ["their","그들의"], ["its","그것의"],
+  ["am","~이다"], ["is","~이다"], ["are","~이다"], ["was","~였다"], ["were","~였다"], ["be","~이다"], ["been","~였던"],
+  ["have","가지고 있다/먹다"], ["has","가지고 있다"], ["had","가졌었다"], ["do","하다"], ["does","하다"], ["did","했다"],
+  ["will","~할 것이다"], ["would","~일 것이다"], ["can","~할 수 있다"], ["could","~할 수 있었다"],
+  ["should","~해야 한다"], ["must","~해야 한다"], ["may","~일 수도 있다"], ["might","~일 수도 있다"],
+  ["not","아니다"], ["no","아니/없는"], ["never","절대 ~않다"], ["always","항상"], ["usually","보통"],
+  ["often","자주"], ["sometimes","가끔"], ["rarely","드물게"], ["every","매~"], ["everyday","매일"],
+  ["day","날/하루"], ["days","날들"], ["today","오늘"], ["morning","아침"], ["evening","저녁"], ["night","밤"],
+  ["week","주"], ["weeks","주들"], ["weekend","주말"], ["weekends","주말마다"], ["year","년"], ["years","년들"],
+  ["at","~에"], ["in","~안에/~에서"], ["on","~위에/~에"], ["to","~에게/~로"], ["from","~로부터"], ["with","~와 함께"],
+  ["for","~위해"], ["of","~의"], ["about","~에 대해"], ["by","~로/~까지"], ["as","~로서/~만큼"], ["than","~보다"],
+  ["and","그리고"], ["but","그러나"], ["or","또는"], ["because","왜냐하면"], ["so","그래서"], ["that","그것/~라는"],
+  ["this","이것"], ["these","이것들"], ["those","저것들"], ["there","거기에"], ["here","여기에"],
+  ["the","그(특정한)"], ["a","하나의"], ["an","하나의"],
+  ["five","다섯"], ["four","네"], ["three","세"], ["two","두"], ["one","한"], ["six","여섯"], ["seven","일곱"],
+  ["eight","여덟"], ["nine","아홉"], ["ten","열"], ["thousand","천"],
+  ["family","가족"], ["father","아버지"], ["mother","어머니"], ["parents","부모님"], ["grandmother","할머니"],
+  ["grandfather","할아버지"], ["brother","형제"], ["sister","자매"], ["sibling","형제자매"], ["people","사람들"],
+  ["son","아들"], ["daughter","딸"], ["friend","친구"], ["friends","친구들"], ["friendship","우정"],
+  ["wake","깨다"], ["up","위로/일어나서"], ["brush","닦다"], ["teeth","치아"], ["goes","간다"], ["go","가다"],
+  ["going","가는"], ["work","일/일하다"], ["works","일한다"], ["office","사무실"], ["prepares","준비한다"],
+  ["prepare","준비하다"], ["breakfast","아침식사"], ["lunch","점심식사"], ["dinner","저녁식사"],
+  ["school","학교"], ["younger","더 어린"], ["older","더 나이 든"], ["together","함께"], ["help","돕다"],
+  ["helps","돕는다"], ["housework","집안일"], ["lives","산다"], ["live","살다"], ["read","읽다"],
+  ["reads","읽는다"], ["book","책"], ["before","~전에"], ["bed","침대"], ["trip","여행"],
+  ["dog","강아지"], ["pet","애완동물"], ["support","응원하다/지지하다"], ["supports","응원한다"],
+  ["share","공유하다"], ["shares","공유한다"], ["room","방"], ["church","교회"], ["sunday","일요일"],
+  ["homework","숙제"], ["home","집"], ["cooking","요리"], ["bike","자전거"], ["close","가까운"],
+  ["diary","일기"], ["write","쓰다"], ["writes","쓴다"], ["wrote","썼다"],
+  ["both","둘 다"], ["clean","깨끗한/청소하다"], ["keep","유지하다"], ["keeps","유지한다"],
+  ["garden","정원"], ["enjoy","즐기다"], ["enjoys","즐긴다"], ["spending","보내는"], ["time","시간"],
+  ["watches","본다"], ["watch","보다"], ["movies","영화들"], ["movie","영화"],
+  ["packs","싸준다"], ["wash","씻다"], ["washes","씻는다"], ["hands","손"], ["soon","곧"],
+  ["trusts","신뢰한다"], ["deeply","깊이"],
+  ["starts","시작한다"], ["start","시작하다"], ["math","수학"], ["class","수업"], ["difficult","어려운"],
+  ["most","가장"], ["teacher","선생님"], ["new","새로운"], ["unit","단원"], ["explained","설명했다"],
+  ["talk","이야기하다"], ["talks","이야기한다"], ["during","~동안"], ["break","휴식"], ["played","했다"],
+  ["play","놀다/하다"], ["basketball","농구"], ["borrowed","빌렸다"], ["borrow","빌리다"], ["library","도서관"],
+  ["nervous","긴장한"], ["test","시험"], ["prepared","준비했다"], ["presentation","발표"],
+  ["materials","자료"], ["group","단체"], ["activities","활동들"], ["activity","활동"],
+  ["think","생각하다"], ["science","과학"], ["experiments","실험들"], ["experiment","실험"], ["interesting","흥미로운"],
+  ["gave","주었다"], ["give","주다"], ["us","우리에게"], ["joined","가입했다"], ["join","가입하다"],
+  ["club","동아리"], ["english","영어"], ["festival","축제"], ["held","열렸다"], ["bring","가져가다"],
+  ["brings","가져간다"], ["textbooks","교과서들"], ["study","공부하다"], ["studies","공부한다"], ["exam","시험"],
+  ["period","기간"], ["elected","선출되었다"], ["president","회장"], ["asked","물었다"], ["ask","묻다"],
+  ["question","질문"], ["assignment","과제"], ["playground","운동장"], ["large","넓은/큰"],
+  ["newspaper","신문"], ["article","기사"], ["open","공개의"], ["charge","담당"],
+  ["cleaning","청소"], ["classroom","교실"], ["museum","박물관"], ["field","현장"], ["hope","바라다"],
+  ["hopes","바란다"], ["grades","성적"], ["improve","오르다/개선되다"], ["encouraged","격려했다"],
+  ["encourage","격려하다"], ["graduate","졸업하다"], ["busy","바쁜"], ["enjoyable","즐거운"],
+  ["hobby","취미"], ["drawing","그림 그리기"], ["pictures","그림들"], ["listening","듣기"],
+  ["music","음악"], ["camping","캠핑"], ["thirty","삼십"], ["minutes","분"], ["board","보드"],
+  ["games","게임들"], ["taking","찍는 것"], ["photos","사진들"], ["hiking","등산"], ["cook","요리하다"],
+  ["free","자유로운"], ["learning","배우는"], ["guitar","기타"], ["collecting","모으는 것"], ["comic","만화의"],
+  ["books","책들"], ["beach","바다/해변"], ["puzzles","퍼즐들"], ["putting","맞추는 것"], ["walk","산책/걷다"],
+  ["moderation","적당함"], ["stamps","우표들"], ["collect","모으다"],
+  ["vacation","방학"], ["exploring","탐험하는 것"], ["places","장소들"], ["writing","쓰기"],
+  ["ride","타다"], ["bikes","자전거들"], ["become","되다"], ["gardening","정원 가꾸기"], ["making","만드는 것"],
+  ["nights","밤들"], ["art","미술"], ["exhibitions","전시회들"], ["recipes","요리법들"], ["try","시도하다"],
+  ["theater","영화관"], ["park","공원"], ["holidays","휴일들"], ["variety","다양함"], ["hobbies","취미들"],
+  ["exercise","운동하다"], ["exercises","운동들"], ["regularly","규칙적으로"], ["health","건강"],
+  ["swim","수영하다"], ["times","번"], ["balanced","균형 잡힌"], ["diet","식사/식단"], ["important","중요한"],
+  ["sleep","자다"], ["sleeps","잔다"], ["hours","시간들"], ["jumped","뛰었다"], ["rope","줄"], ["vegetables","야채들"],
+  ["healthy","건강한"], ["reducing","줄이는 것"], ["stress","스트레스"], ["drink","마시다/음료"], ["drinks","마신다"],
+  ["enough","충분한"], ["regular","꾸준한"], ["boosts","높여준다"], ["boost","높이다"], ["immune","면역의"],
+  ["system","체계"], ["stretch","스트레칭하다"], ["checkup","검진"], ["fast","패스트/빠른"], ["food","음식"],
+  ["walking","걷기"], ["simplest","가장 간단한"], ["gym","체육관"], ["strength","근력"], ["training","훈련"],
+  ["rest","휴식"], ["recovery","회복"], ["aim","목표로하다"], ["steps","걸음들"], ["excessive","과도한"],
+  ["harm","해치다"], ["skip","거르다"], ["skips","거른다"], ["after","~후에"], ["calm","안정시키다"],
+  ["mind","마음"], ["habits","습관들"], ["jog","조깅하다"], ["proper","적절한"], ["relieving","해소하는"],
+  ["vitamins","비타민들"], ["bad","나쁜"], ["posture","자세"], ["affects","영향을 준다"], ["spinal","척추의"],
+  ["trying","노력 중인"], ["cut","줄이다"], ["sweets","단 음식"], ["builds","길러준다"], ["stamina","체력"],
+  ["light","가벼운"], ["lifelong","평생의"], ["asset","자산"],
+  ["kimchi","김치"], ["stew","찌개"], ["favorite","가장 좋아하는"], ["tried","시도했다"], ["recipe","요리법"],
+  ["spicy","매운"], ["delicious","맛있는"], ["toast","토스트"], ["ingredients","재료들"], ["fresh","신선한"],
+  ["restaurant","식당"], ["made","만들었다"], ["cake","케이크"], ["soup","수프"], ["smells","냄새가 난다"],
+  ["really","정말"], ["desserts","디저트들"], ["invited","초대했다"], ["cooked","요리했다"], ["warm","따뜻한"],
+  ["freshly","신선하게"], ["baked","구워진"], ["follow","따라하다"], ["vegetarian","채식의"], ["dishes","요리들"],
+  ["famous","유명한"], ["wait","기다리다"], ["line","줄"], ["leave","남기다"], ["sweet","단"],
+  ["eating","먹는"], ["excellent","훌륭한"], ["street","길거리"], ["takes","걸린다"],
+  ["heart","마음/정성"], ["special","특별한"], ["meal","식사"], ["guest","손님"], ["shows","보여준다"],
+  ["culture","문화"], ["part","부분"],
+  ["jeju","제주"], ["island","섬"], ["summer","여름"], ["countries","나라들"], ["abroad","해외로"],
+  ["traditional","전통적인"], ["architecture","건축물"], ["local","현지의"], ["europe","유럽"],
+  ["unique","독특한"], ["customs","풍습들"], ["packed","챙겼다"], ["suitcases","가방들"], ["advance","미리"],
+  ["languages","언어들"], ["town","마을"], ["modernity","현대성"], ["planning","계획하는 것"], ["trips","여행들"],
+  ["cities","도시들"], ["kind","친절한"], ["respect","존중하다"], ["souvenirs","기념품들"], ["destinations","목적지들"],
+  ["scenery","풍경"], ["guide","가이드"], ["explanation","설명"], ["learn","배우다"], ["ethnic","민족의"],
+  ["groups","집단들"], ["flew","날아갔다"], ["far","멀리"], ["clothing","의상"], ["colorful","화려한"],
+  ["flexible","유연한"], ["dream","꿈꾸다"], ["map","지도"], ["values","중요하게 여긴다"], ["unexpected","예상치 못한"],
+  ["events","일들/사건들"], ["traveling","여행하는 것"], ["perspective","시각/관점"],
+  ["protect","보호하다"], ["environment","환경"], ["sort","분류하다"], ["recyclables","재활용품들"],
+  ["thoroughly","철저히"], ["global","지구의"], ["warming","온난화"], ["serious","심각한"], ["problem","문제"],
+  ["reduce","줄이다"], ["disposable","일회용의"], ["items","물건들"], ["distances","거리들"], ["forests","숲들"],
+  ["air","공기"], ["provide","제공하다"], ["endangered","멸종 위기의"], ["animals","동물들"],
+  ["carry","가지고 다니다"], ["tumbler","텀블러"], ["pollution","오염"], ["everyone","모두"], ["responsibility","책임"],
+  ["save","절약하다"], ["plastic","플라스틱"], ["ocean","바다"], ["threatens","위협한다"],
+  ["marine","해양의"], ["participated","참여했다"], ["tree","나무"], ["planting","심기"], ["waste","쓰레기"],
+  ["climate","기후"], ["change","변화"], ["duty","의무"], ["preserve","보존하다"],
+  ["recyclable","재활용 가능한"], ["products","제품들"], ["harmful","해로운"], ["eco","친환경"],
+  ["friendly","친화적인"], ["wildlife","야생 동물"], ["electricity","전기"], ["deforestation","산림 파괴"],
+  ["ecosystem","생태계"], ["campaign","캠페인"], ["resources","자원들"], ["sparingly","아껴서"],
+  ["microplastics","미세 플라스틱"], ["threat","위협"], ["nature","자연"], ["renewable","재생 가능한"],
+  ["energy","에너지"], ["education","교육"], ["young","어린/청년의"], ["age","나이"],
+  ["trash","쓰레기"], ["investment","투자"], ["future","미래"],
+  ["technology","기술"], ["convenient","편리한"], ["smartphone","스마트폰"], ["artificial","인공의"],
+  ["intelligence","지능"], ["fields","분야들"], ["principles","원리들"], ["robotics","로봇공학"],
+  ["internet","인터넷"], ["information","정보"], ["space","우주"], ["exploration","탐사"], ["apps","앱들"],
+  ["technological","기술적인"], ["development","발전"], ["medical","의료의"], ["search","검색하다"],
+  ["computers","컴퓨터들"], ["coding","코딩"], ["virtual","가상의"], ["reality","현실"], ["provides","제공한다"],
+  ["fair","박람회"], ["scientist","과학자"], ["driving","운행하는"], ["cars","자동차들"], ["continuously","계속해서"],
+  ["developing","발전하는"], ["properly","올바르게"], ["news","뉴스"], ["drones","드론들"], ["purposes","용도들"],
+  ["analyze","분석하다"], ["data","데이터"], ["tech","기술"], ["scientists","과학자들"], ["developed","개발했다"],
+  ["vaccine","백신"], ["research","연구하다"], ["printer","프린터"], ["fascinating","신기한"],
+  ["digital","디지털의"], ["changing","바꾸고 있는/변화하는"], ["invention","발명품"], ["studying","공부하고 있는"],
+  ["things","것들"], ["industries","산업들"], ["surprised","놀랐다"], ["speed","속도"],
+  ["wonder","궁금하다"], ["enriches","풍요롭게 한다"], ["human","인간의"], ["life","삶"],
+  ["society","사회"], ["job","직업"], ["rapidly","빠르게"], ["counseling","상담"],
+  ["session","세션"], ["dreams","꿈들"], ["experienced","체험했다"], ["jobs","직업들"], ["explore","탐색하다"],
+  ["aptitudes","적성들"], ["volunteer","봉사"], ["market","시장"], ["underprivileged","소외된 사람들"],
+  ["deciding","결정하기"], ["career","진로"], ["visited","방문했다"], ["experience","경험"], ["center","센터"],
+  ["issues","문제들"], ["equal","평등한"], ["expertise","전문성"], ["diversity","다양성"],
+  ["talked","이야기했다"], ["companies","회사들"], ["talented","인재의"], ["ethics","윤리"], ["contribute","기여하다"],
+  ["community","공동체"], ["certificates","자격증들"], ["realized","깨달았다"], ["importance","중요성"],
+  ["achieve","이루다"],
+  ["feel","느끼다"], ["happy","행복한"], ["precious","소중한"], ["lonely","외로운"], ["understand","이해하다"],
+  ["fight","다툼"], ["reconciled","화해했다"], ["gratitude","감사"], ["relationships","관계들"], ["better","더 나은"],
+  ["sad","슬픈"], ["opinions","의견들"], ["angry","화난"], ["moment","잠시"], ["organize","정리하다"],
+  ["thoughts","생각들"], ["comfort","위로"], ["easy","쉬운"], ["resolve","해결하다"],
+  ["conflicts","갈등들"], ["conversation","대화"], ["sincerely","진심으로"], ["congratulated","축하했다"],
+  ["success","성공"], ["love","사랑"], ["care","배려"], ["basics","기본"], ["mistake","실수"],
+  ["apologize","사과하다"], ["acknowledge","인정하다"], ["different","다른"], ["listened","들어주었다"],
+  ["concerns","고민들"], ["trust","신뢰"], ["element","요소"], ["positive","긍정적인"],
+  ["influence","영향"], ["express","표현하다"], ["misunderstandings","오해들"], ["resolved","풀어야 한다"],
+  ["considerate","배려심 있는"], ["feelings","감정들"], ["rely","의지하다"], ["hard","힘든"],
+  ["sincere","진심 어린"], ["advice","조언"], ["strengthen","단단하게 만든다"], ["calmly","침착하게"],
+  ["differences","차이들"], ["value","중요하게 생각하다"], ["foundation","기초"]
+];
+
+var VOCAB = {};
+for (var vi = 0; vi < VOCAB_PAIRS.length; vi++) { VOCAB[VOCAB_PAIRS[vi][0]] = VOCAB_PAIRS[vi][1]; }
+var PHRASES = {};
+for (var pi = 0; pi < PHRASE_PAIRS.length; pi++) { PHRASES[PHRASE_PAIRS[pi][0]] = PHRASE_PAIRS[pi][1]; }
+
+// ===================== STATE =====================
+var state = {
+  view: "toc",
+  unitIdx: 0,
+  sentIdx: 0,
+  completed: {},
+  answers: {},
+  hintVisible: false,
+  playCount: 0,
+  isPlaying: false
+};
+var cancelPlay = false;
+
+function answerKey(u, s) { return u + "_" + s; }
+function normWord(w) { return w.toLowerCase().replace(/[.,!?;:'"]/g, ""); }
+function normSentence(s) {
+  var parts = s.trim().split(/\s+/);
+  var out = [];
+  for (var i = 0; i < parts.length; i++) out.push(normWord(parts[i]));
+  return out.join(" ");
+}
+
+function getHints(sentenceEn) {
+  var words = sentenceEn.split(" ");
+  var result = [];
+  var i = 0;
+  while (i < words.length) {
+    var w3 = null, w2 = null;
+    if (i + 3 <= words.length) { w3 = normWord(words[i]) + " " + normWord(words[i+1]) + " " + normWord(words[i+2]); }
+    if (i + 2 <= words.length) { w2 = normWord(words[i]) + " " + normWord(words[i+1]); }
+    if (w3 && PHRASES.hasOwnProperty(w3)) { result.push({ en: words[i] + " " + words[i+1] + " " + words[i+2], ko: PHRASES[w3] }); i += 3; continue; }
+    if (w2 && PHRASES.hasOwnProperty(w2)) { result.push({ en: words[i] + " " + words[i+1], ko: PHRASES[w2] }); i += 2; continue; }
+    var w1 = normWord(words[i]);
+    var ko = VOCAB.hasOwnProperty(w1) ? VOCAB[w1] : "-";
+    result.push({ en: words[i], ko: ko });
+    i += 1;
+  }
+  return result;
+}
+
+function speakEnglish(text, onEnd) {
+  if (!("speechSynthesis" in window)) { if (onEnd) onEnd(); return; }
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.95;
+  u.onend = function () { if (onEnd) onEnd(); };
+  u.onerror = function () { if (onEnd) onEnd(); };
+  window.speechSynthesis.speak(u);
+}
+
+function esc(s) {
+  var map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+  return String(s).replace(/[&<>"]/g, function (c) { return map[c]; });
+}
+
+// ===================== ACTIONS =====================
+function openUnit(idx) {
+  state.unitIdx = idx; state.sentIdx = 0; state.hintVisible = false; state.playCount = 0; state.isPlaying = false;
+  state.view = "unit"; render();
+}
+function backToTOC() {
+  cancelPlay = true;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  state.isPlaying = false; state.view = "toc"; render();
+}
+function toggleHint() { state.hintVisible = !state.hintVisible; render(); }
+
+function checkAnswer() {
+  var unit = UNITS[state.unitIdx];
+  var sentence = unit.sentences[state.sentIdx];
+  var input = document.getElementById("answerInput");
+  if (!input) return;
+  var userInput = input.value.trim();
+  if (!userInput) return;
+  var correct = normSentence(sentence[1]) === normSentence(userInput);
+  state.answers[answerKey(unit.id, state.sentIdx)] = {
+    status: correct ? "correct" : "incorrect",
+    userInput: userInput
+  };
+  state.hintVisible = false;
+  render();
+}
+
+function handleInputKeydown(e) {
+  if (e.key === "Enter") { e.preventDefault(); checkAnswer(); }
+}
+
+function markCompleted(uId, sIdx) {
+  if (!state.completed[uId]) state.completed[uId] = {};
+  state.completed[uId][sIdx] = true;
+}
+function completedCount(uId) {
+  if (!state.completed[uId]) return 0;
+  var n = 0;
+  for (var k in state.completed[uId]) { if (state.completed[uId][k]) n++; }
+  return n;
+}
+function isCompleted(uId, sIdx) {
+  return !!(state.completed[uId] && state.completed[uId][sIdx]);
+}
+
+function playFive() {
+  if (state.isPlaying) return;
+  var unit = UNITS[state.unitIdx];
+  var sentence = unit.sentences[state.sentIdx];
+  cancelPlay = false;
+  state.isPlaying = true;
+  state.playCount = 0;
+  render();
+  var count = 0;
+  function playNext() {
+    if (cancelPlay) return;
+    count += 1;
+    state.playCount = count;
+    updatePlayUI();
+    speakEnglish(sentence[1], function () {
+      if (cancelPlay) return;
+      if (count < 5) {
+        setTimeout(playNext, 450);
+      } else {
+        state.isPlaying = false;
+        markCompleted(unit.id, state.sentIdx);
+        render();
+      }
+    });
+  }
+  playNext();
+}
+
+function stopPlaying() {
+  cancelPlay = true;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  state.isPlaying = false;
+  render();
+}
+
+function goNext() {
+  var unit = UNITS[state.unitIdx];
+  if (state.sentIdx < unit.sentences.length - 1) {
+    cancelPlay = true;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    state.sentIdx += 1; state.playCount = 0; state.isPlaying = false; state.hintVisible = false;
+    render();
+  }
+}
+function goPrev() {
+  if (state.sentIdx > 0) {
+    cancelPlay = true;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    state.sentIdx -= 1; state.playCount = 0; state.isPlaying = false; state.hintVisible = false;
+    render();
+  }
+}
+
+function updatePlayUI() {
+  var dotsEl = document.getElementById("dots");
+  var statusEl = document.getElementById("playStatus");
+  var unit = UNITS[state.unitIdx];
+  if (dotsEl) {
+    var html = "";
+    for (var n = 1; n <= 5; n++) {
+      html += '<div class="dot" style="background:' + (n <= state.playCount ? unit.color : "#e2e2e8") + '"></div>';
+    }
+    dotsEl.innerHTML = html;
+  }
+  if (statusEl) statusEl.textContent = "재생 중... (" + state.playCount + "/5)";
+}
+
+// ===================== RENDER =====================
+function render() {
+  var app = document.getElementById("app");
+  app.innerHTML = state.view === "toc" ? renderTOC() : renderUnit();
+  if (state.view === "unit") {
+    var unit = UNITS[state.unitIdx];
+    var ansKey = answerKey(unit.id, state.sentIdx);
+    var input = document.getElementById("answerInput");
+    if (input && !state.answers[ansKey]) {
+      setTimeout(function () { input.focus(); }, 0);
+    }
+  }
+}
+
+function renderTOC() {
+  var html = "";
+  html += '<div class="toc-header">';
+  html += '<div class="toc-badge">\uD83D\uDCD6 \uC911\uB42C\uACE0\uACE0\uD55C\uD55C \uC601\uC5B4 \uB6D0\uD66D\uAC8C \uC5F0\uC2B5</div>';
+  html += '<h1 class="toc-title">\uD55C\uC601 \uB6D0\uD558\uAE30 \uC5F0\uC2B5</h1>';
+  html += '<p class="toc-sub">\uC8FC\uC81C\uBC84 10\uB2E8\uC6D0 \xB7 \uCD9D 300\uBA38\uC9C0 \xB7 \uBC1B\uC544\uC4F0\uAE30 \uBAA8\uB6DC</p>';
+  html += '</div>';
+  for (var idx = 0; idx < UNITS.length; idx++) {
+    var u = UNITS[idx];
+    var doneN = completedCount(u.id);
+    var progress = Math.round((doneN / u.sentences.length) * 100);
+    var isDone = doneN === u.sentences.length;
+    html += '<button class="unit-btn" onclick="openUnit(' + idx + ')">';
+    html += '<div class="unit-num" style="background:' + u.color + '">' + u.id + '</div>';
+    html += '<div class="unit-info">';
+    html += '<div class="unit-name">' + esc(u.title) + '</div>';
+    html += '<div class="unit-name-en">' + esc(u.titleEn) + '</div>';
+    html += '<div class="bar-bg"><div class="bar-fill" style="width:' + progress + '%;background:' + u.color + '"></div></div>';
+    html += '</div>';
+    html += '<div class="unit-status">';
+    html += isDone ? '<span style="color:#06A77D;font-size:18px;">\u2713</span>' : ('<span>' + doneN + '/' + u.sentences.length + '</span>');
+    html += '<span style="color:#ccc;">\u203A</span>';
+    html += '</div>';
+    html += '</button>';
+  }
+  return html;
+}
+
+function renderUnit() {
+  var unit = UNITS[state.unitIdx];
+  var sentence = unit.sentences[state.sentIdx];
+  var doneN = completedCount(unit.id);
+  var unitDone = doneN === unit.sentences.length;
+  var isSentenceListened = isCompleted(unit.id, state.sentIdx);
+  var ansKey = answerKey(unit.id, state.sentIdx);
+  var answer = state.answers[ansKey];
+
+  var words = sentence[1].split(" ");
+  var blankParts = [];
+  for (var wi = 0; wi < words.length; wi++) {
+    var w = words[wi];
+    var m = w.match(/^([A-Za-z']+)([.,!?]*)$/);
+    var core = m ? m[1] : w;
+    var punct = m ? m[2] : "";
+    var underscores = "";
+    var len = core.length < 2 ? 2 : core.length;
+    for (var ci = 0; ci < len; ci++) underscores += "_";
+    blankParts.push(underscores + punct);
+  }
+  var blanksHtml = blankParts.join("  ");
+
+  var html = "";
+  html += '<div class="top-row">';
+  html += '<button class="back-btn" onclick="backToTOC()">\u2190</button>';
+  html += '<div class="top-mid">';
+  html += '<div class="top-unit-label">\uB2E8\uC6D0 ' + unit.id + ' / 10</div>';
+  html += '<div class="top-unit-title">' + esc(unit.title) + '</div>';
+  html += '</div>';
+  html += '<div class="top-count" style="background:' + unit.color + '">' + (state.sentIdx + 1) + ' / ' + unit.sentences.length + '</div>';
+  html += '</div>';
+  html += '<div class="progress-outer"><div class="progress-inner" style="width:' + (((state.sentIdx + 1) / unit.sentences.length) * 100) + '%;background:' + unit.color + '"></div></div>';
+
+  html += '<div class="card">';
+  html += '<div class="label-small">KOREAN</div>';
+  html += '<div class="ko-sentence">' + esc(sentence[0]) + '</div>';
+  html += '<div class="label-small">ENGLISH</div>';
+  html += '<div class="blanks">' + (answer ? esc(sentence[1]) : blanksHtml) + '</div>';
+  html += '</div>';
+
+  if (!answer) {
+    html += '<div class="input-row">';
+    html += '<input id="answerInput" class="answer-input" type="text" placeholder="\uC601\uC5B4\uB97C \uC785\uB825\uD558\uC138\uC694..." autocomplete="off" onkeydown="handleInputKeydown(event)">';
+    html += '<button class="check-btn" style="background:' + unit.color + '" onclick="checkAnswer()">\uD655\uC778</button>';
+    html += '</div>';
+    html += '<button class="hint-btn" onclick="toggleHint()">' + (state.hintVisible ? '\uD78C\uD2B8 \uB2EB\uAE30 \u25B2' : '\uD83D\uDCA1 \uD78C\uD2B8 \uBCF4\uAE30 \u25BC') + '</button>';
+    if (state.hintVisible) {
+      var hints = getHints(sentence[1]);
+      html += '<div class="hint-panel">';
+      for (var hi = 0; hi < hints.length; hi++) {
+        html += '<div class="hint-chip"><div class="hint-en">' + esc(hints[hi].en) + '</div><div class="hint-ko">' + esc(hints[hi].ko) + '</div></div>';
+      }
+      html += '</div>';
+    }
+  } else if (answer.status === "correct") {
+    html += '<div class="result-box result-correct">';
+    html += '<div class="result-title" style="color:#06A77D;">\u2713 \uC815\uB7B5\uC785\uB2C8\uB2E4!</div>';
+    html += '<div class="answer-final">\uC815\uB7B5: <b>' + esc(sentence[1]) + '</b></div>';
+    html += '</div>';
+  } else {
+    var userWords = answer.userInput.trim().split(/\s+/);
+    var correctWords = sentence[1].split(" ");
+    var maxLen = Math.max(userWords.length, correctWords.length);
+    var diffHtml = "";
+    for (var di = 0; di < maxLen; di++) {
+      var uw = userWords[di] || "";
+      var cw = correctWords[di] || "";
+      var matchOk = uw && cw && normWord(uw) === normWord(cw);
+      if (matchOk) {
+        diffHtml += '<span class="diff-ok">' + esc(cw) + '</span>';
+      } else {
+        if (uw) diffHtml += '<span class="diff-wrong">' + esc(uw) + '</span>';
+        if (cw) diffHtml += '<span class="diff-correct">' + esc(cw) + '</span>';
+      }
+    }
+    html += '<div class="result-box result-wrong">';
+    html += '<div class="result-title" style="color:#FF6B6B;">\u2717 \uB2E4\uC2DC \uD655\uC778\uD574 \uBCF4\uC138\uC694</div>';
+    html += '<div class="diff-line">' + diffHtml + '</div>';
+    html += '<div class="answer-final">\uC815\uB7B5: <b>' + esc(sentence[1]) + '</b></div>';
+    html += '</div>';
+  }
+
+  var playStatusText;
+  if (!answer) {
+    playStatusText = "\uBA3C\uC800 \uC815\uB7B5\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694";
+  } else if (state.isPlaying) {
+    playStatusText = "\uC7AC\uC0DD \uC911... (" + state.playCount + "/5)";
+  } else if (isSentenceListened) {
+    playStatusText = "\uC644\uB8CC! \uB2E4\uC74C \uBA38\uC9C0\uB85C \uC774\uB3D9\uD558\uC138\uC694";
+  } else {
+    playStatusText = "\uBC84\uD2BC\uC744 \uB20C\uB7EC \uC815\uB7B5 \uBA38\uC9C0 5\uD68C \uB6D0\uAE30\uB97C \uC2DC\uC791\uD558\uC138\uC694";
+  }
+
+  html += '<div class="play-section">';
+  html += '<button class="play-circle" style="background:' + (state.isPlaying ? "#FF6B6B" : unit.color) + '" onclick="' + (state.isPlaying ? "stopPlaying()" : "playFive()") + '"' + (!answer ? " disabled" : "") + '>';
+  html += state.isPlaying ? "\u23F8" : "\uD83D\uDD0A";
+  html += '</button>';
+  html += '<div class="dots" id="dots">';
+  for (var dn = 1; dn <= 5; dn++) {
+    html += '<div class="dot" style="background:' + (dn <= state.playCount ? unit.color : "#e2e2e8") + '"></div>';
+  }
+  html += '</div>';
+  html += '<div class="play-status" id="playStatus">' + playStatusText + '</div>';
+  html += '</div>';
+
+  html += '<div class="nav-row">';
+  html += '<button class="nav-btn" style="background:#fff;color:#444;box-shadow:0 1px 4px rgba(0,0,0,0.08);" onclick="goPrev()"' + (state.sentIdx === 0 ? " disabled" : "") + '>\u2190 \uC774\uC804 \uBA38\uC9C0</button>';
+  html += '<button class="nav-btn" style="background:' + unit.color + ';color:#fff;box-shadow:0 2px 10px ' + unit.color + '55;" onclick="goNext()"' + ((!isSentenceListened || state.sentIdx === unit.sentences.length - 1) ? " disabled" : "") + '>\uB2E4\uC74C \uBA38\uC9C0 \u2192</button>';
+  html += '</div>';
+
+  if (unitDone) {
+    html += '<div class="done-banner">';
+    html += '<div class="done-title">\uD83C\uDF89 \uB2E8\uC6D0 ' + unit.id + ' \uC644\uB8CC!</div>';
+    html += '<div class="done-sub">' + (state.unitIdx < UNITS.length - 1 ? "\uBAA9\uCC28\uC5D0\uC11C \uB2E4\uC74C \uB2E8\uC6D0\uC744 \uC120\uD0DD\uD574 \uBCF4\uC138\uC694." : "\uBAA8\uB4E0 \uB2E8\uC6D0\uC744 \uC644\uB8CC\uD588\uC2B5\uB2C8\uB2E4!") + '</div>';
+    html += '</div>';
+  }
+
+  return html;
+}
+
+render();
+</script>
+</body>
+</html>
